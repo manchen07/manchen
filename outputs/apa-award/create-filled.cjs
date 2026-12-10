@@ -1,0 +1,11 @@
+const fs=require('fs');
+const {Document,Packer,Paragraph,TextRun,HeadingLevel,Footer,PageNumber,AlignmentType}=require('C:/Users/mc62889/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/docx');
+const text=fs.readFileSync('outputs/apa-award/filled-content.txt','utf8').replace(/^\uFEFF/,'');
+const paragraphs=text.trim().split(/\r?\n\r?\n|\r?\n(?=##? )|(?<=Relevance)\r?\n|(?<=Summary)\r?\n/);
+const lines=text.trim().split(/\r?\n/).filter(x=>x.trim());
+const p=(t,options={})=>new Paragraph({...options,children:[new TextRun(t)]});
+const content=lines.map(t=>t.startsWith('## ')?p(t.slice(3),{heading:HeadingLevel.HEADING_2}):t.startsWith('# ')?p(t.slice(2),{heading:HeadingLevel.HEADING_1}):p(t));
+const count=lines.filter(t=>!t.startsWith('#')).join(' ').split(/\s+/).length;
+console.log('Body word count:',count);
+const doc=new Document({creator:'Man Chen',title:'Dissertation Summary — Anne Anastasi Dissertation Award',styles:{default:{document:{run:{font:'Calibri',size:22},paragraph:{spacing:{after:120,line:276},widowControl:true}}},paragraphStyles:[{id:'Heading1',name:'Heading 1',basedOn:'Normal',next:'Normal',quickFormat:true,run:{font:'Calibri',size:26,bold:true,color:'17365D'},paragraph:{spacing:{before:220,after:100},keepNext:true}},{id:'Heading2',name:'Heading 2',basedOn:'Normal',next:'Normal',quickFormat:true,run:{font:'Calibri',size:23,bold:true,color:'17365D'},paragraph:{spacing:{before:160,after:80},keepNext:true}}]},sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:1080,bottom:1080,left:1080,right:1080}}},footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[new TextRun({text:'Chen | ',size:18}),new TextRun({children:[PageNumber.CURRENT],size:18})]})]})},children:[p('Adjusting for Selective Reporting Bias in Meta-Analysis with Dependent Effect Sizes',{heading:HeadingLevel.TITLE}),p('Man Chen | University of Wisconsin–Madison'),p('Dissertation abstract for the Anne Anastasi Dissertation Award',{spacing:{after:200}}),...content]}]});
+Packer.toBuffer(doc).then(b=>fs.writeFileSync('outputs/apa-award/Dissertation-summary-Chen-filled.docx',b));
